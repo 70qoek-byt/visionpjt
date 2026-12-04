@@ -1,0 +1,49 @@
+{
+  "features": {
+    "image_size_width_height": [
+      512,
+      1280
+    ],
+    "input_color": "grayscale",
+    "pixel_range": [
+      0.0,
+      1.0
+    ],
+    "resize": "Pillow bilinear",
+    "hog": {
+      "orientations": 9,
+      "pixels_per_cell": [
+        32,
+        32
+      ],
+      "cells_per_block": [
+        2,
+        2
+      ],
+      "block_norm": "L2-Hys"
+    },
+    "brightness": {
+      "features": [
+        "mean",
+        "standard_deviation",
+        "p10",
+        "p90"
+      ],
+      "grid": [
+        8,
+        8
+      ],
+      "grid_feature": "mean_intensity_per_cell"
+    },
+    "feature_scaling": "StandardScaler fitted on training features only"
+  },
+  "runtime_versions": {
+    "python": "3.13",
+    "numpy": "2.5.5",
+    "pillow": "13.0.0",
+    "scipy": "1.18.1",
+    "scikit_image": "0.26.0",
+    "scikit_learn": "1.9.1",
+    "joblib": "1.6.0"
+  }
+}

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101b2c">
+    <meta name="description" content="KolektorSDD 기반 금속 표면 결함 분류 교육 앱">
+    <title>표면 검사 랩 | 교육용 결함 분류</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="표면 검사 랩 홈">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span>표면 검사 <strong>랩</strong></span>
+      </a>
+      <span class="header-tag">VISION · TRAINING DEMO</span>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">METAL SURFACE / EDUCATIONAL MODEL</p>
+          <h1>표면의 작은 차이를<br><span>직접 검사해 보세요.</span></h1>
+          <p class="hero-description">KolektorSDD 금속 표면 이미지로 학습한 CPU 분류 모델을 사용합니다.</p>
+        </div>
+        <aside class="notice" role="note">
+          <span class="notice-icon" aria-hidden="true">!</span>
+          <p><strong>교육용 시연 모델</strong><br>특정 제품의 품질을 보증하거나 실제 제조·출하 판정을 대체하지 않습니다.</p>
+        </aside>
+      </section>
+
+      <div class="workspace-grid">
+        <section class="card inspection-card" aria-labelledby="inspection-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">01 / INSPECT</p>
+              <h2 id="inspection-title">표면 이미지 검사</h2>
+            </div>
+            <span class="status-chip"><span class="status-dot"></span>CPU 모델</span>
+          </div>
+
+          <div class="input-tabs" role="tablist" aria-label="이미지 입력 방식">
+            <button class="tab-button is-active" id="upload-tab" role="tab" aria-selected="true" aria-controls="upload-panel">사진 업로드</button>
+            <button class="tab-button" id="camera-tab" role="tab" aria-selected="false" aria-controls="camera-panel">카메라</button>
+            <button class="tab-button" id="samples-tab" role="tab" aria-selected="false" aria-controls="samples-panel">시험 샘플</button>
+          </div>
+
+          <div class="tab-panel" id="upload-panel" role="tabpanel" aria-labelledby="upload-tab">
+            <label class="upload-zone" for="image-input">
+              <span class="upload-icon" aria-hidden="true">↑</span>
+              <strong>사진을 선택하거나 여기에 놓으세요</strong>
+              <span>JPG, PNG, WebP · 최대 4 MiB</span>
+              <input id="image-input" type="file" accept="image/jpeg,image/png,image/webp">
+            </label>
+          </div>
+
+          <div class="tab-panel hidden" id="camera-panel" role="tabpanel" aria-labelledby="camera-tab">
+            <div class="camera-frame">
+              <video id="camera-video" autoplay playsinline muted aria-label="카메라 미리보기"></video>
+              <span id="camera-placeholder" class="camera-placeholder">카메라를 열면 미리보기가 표시됩니다.</span>
+            </div>
+            <div class="button-row">
+              <button id="camera-open" class="button button-secondary" type="button">카메라 열기</button>
+              <button id="camera-capture" class="button button-primary" type="button" disabled>촬영 후 검사</button>
+              <button id="camera-close" class="button button-quiet" type="button" disabled>닫기</button>
+            </div>
+            <p class="microcopy">카메라는 HTTPS 또는 localhost에서 사용할 수 있습니다. 촬영 또는 닫기 후 카메라 연결을 해제합니다.</p>
+          </div>
+
+          <div class="tab-panel hidden" id="samples-panel" role="tabpanel" aria-labelledby="samples-tab">
+            <p class="microcopy sample-intro">시험 분할에서 미리 정한 순서로 고른 샘플입니다. 모델의 정답 여부에 따라 샘플을 바꾸지 않습니다.</p>
+            <div id="sample-list" class="sample-list" aria-live="polite">
+              <p class="microcopy">시험 샘플을 불러오는 중입니다.</p>
+            </div>
+          </div>
+
+          <div id="preview-wrap" class="preview-wrap hidden">
+            <div class="preview-heading">
+              <strong>검사 이미지</strong>
+              <button id="clear-image" class="text-button" type="button">이미지 지우기</button>
+            </div>
+            <img id="image-preview" alt="검사할 원본 이미지 미리보기">
+            <p id="sample-ground-truth" class="microcopy hidden"></p>
+            <button id="run-inspection" class="button button-primary button-wide" type="button">모델로 검사</button>
+          </div>
+
+          <div id="result-panel" class="result-panel hidden" aria-live="polite">
+            <div class="result-topline">
+              <span class="eyebrow">MODEL OUTPUT</span>
+              <span id="result-label" class="result-label">-</span>
+            </div>
+            <div class="score-row">
+              <div>
+                <span class="microcopy">불량 모델 점수 (보정된 실제 확률 아님)</span>
+                <strong id="result-score">-</strong>
+              </div>
+              <div class="threshold-note">판정 기준<br><strong id="result-threshold">-</strong></div>
+            </div>
+            <p class="microcopy">점수는 모델 출력이며 품질 보증이나 결함의 심각도를 의미하지 않습니다.</p>
+          </div>
+          <p id="inspection-status" class="status-message" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="card report-card" aria-labelledby="report-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">02 / REVIEW</p>
+              <h2 id="report-title">보고서 초안</h2>
+            </div>
+            <span id="draft-badge" class="draft-badge">검사 후 작성 가능</span>
+          </div>
+          <p class="section-description">검사 결과를 바탕으로 연습용 초안을 만들거나, Gemini AI 초안을 요청할 수 있습니다. 내려받기 전에 직접 수정·검토하세요.</p>
+
+          <label class="field-label" for="product-name">제품명 <span>선택</span></label>
+          <input id="product-name" class="text-input" type="text" maxlength="120" placeholder="예: 금속 브래킷">
+
+          <label class="field-label" for="inspection-memo">검사 메모 <span>선택</span></label>
+          <textarea id="inspection-memo" class="text-input memo-input" maxlength="1000" rows="3" placeholder="검사 환경이나 관찰 내용을 입력하세요."></textarea>
+
+          <div class="key-field">
+            <div class="key-label-row">
+              <label class="field-label" for="gemini-key">Gemini API 키</label>
+              <button id="clear-key" class="text-button" type="button">키 지우기</button>
+            </div>
+            <input id="gemini-key" class="text-input" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="이 브라우저 메모리에서만 사용">
+            <p class="microcopy">키는 저장되지 않습니다. AI 요청 때 HTTPS 헤더로만 전송되며, 지우기를 누르면 입력값을 삭제합니다.</p>
+          </div>
+
+          <label class="consent-row">
+            <input id="gemini-consent" type="checkbox">
+            <span>Gemini에 검사 결과·제품명·메모만 전송하는 데 동의합니다. <strong>원본 사진은 전송하지 않습니다.</strong> 무료 티어 입력은 Google 제품 개선에 사용될 수 있습니다.</span>
+          </label>
+
+          <div class="button-row draft-actions">
+            <button id="practice-draft" class="button button-secondary" type="button" disabled>연습용 초안</button>
+            <button id="gemini-draft" class="button button-primary" type="button" disabled>Gemini 초안 생성</button>
+          </div>
+          <p id="draft-status" class="status-message" role="status" aria-live="polite"></p>
+
+          <label class="field-label" for="draft-text">초안 내용 <span>직접 수정 가능</span></label>
+          <textarea id="draft-text" class="text-input draft-editor" rows="9" maxlength="8000" placeholder="검사 후 연습용 또는 Gemini 초안을 생성하세요."></textarea>
+
+          <label class="consent-row review-row">
+            <input id="review-confirm" type="checkbox" disabled>
+            <span>내용을 직접 확인하고 필요한 부분을 수정했습니다.</span>
+          </label>
+          <button id="download-report" class="button button-dark button-wide" type="button" disabled>검토한 초안을 Word로 다운로드</button>
+          <p class="microcopy report-note">보고서에도 교육용 모델이며 임의 제품의 품질을 보증하지 않는다는 안내가 포함됩니다.</p>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <span>표면 검사 랩 · KolektorSDD 교육용 데모</span>
+      <span>실제 품질 판정 전에는 적합한 검사 기준과 전문가의 검토가 필요합니다.</span>
+    </footer>
+  </body>
+</html>

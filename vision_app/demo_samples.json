@@ -1,0 +1,26 @@
+[
+  {
+    "id": "normal-01",
+    "expected_label": "normal",
+    "expected_label_display": "정상",
+    "image_url": "/samples/normal-01.jpg"
+  },
+  {
+    "id": "normal-02",
+    "expected_label": "normal",
+    "expected_label_display": "정상",
+    "image_url": "/samples/normal-02.jpg"
+  },
+  {
+    "id": "defect-01",
+    "expected_label": "defect",
+    "expected_label_display": "불량",
+    "image_url": "/samples/defect-01.jpg"
+  },
+  {
+    "id": "defect-02",
+    "expected_label": "defect",
+    "expected_label_display": "불량",
+    "image_url": "/samples/defect-02.jpg"
+  }
+]

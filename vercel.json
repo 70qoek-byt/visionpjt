@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "main.py": {
+      "includeFiles": "{models/**,vision_app/demo_samples.json}",
+      "excludeFiles": "{data/**,artifacts/**,.venv/**,tests/**,scripts/**}"
+    }
+  }
+}
